@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMISTORE - Tips</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="particleCanvas"></canvas>
+
+<header>
+  <h1>AMISTORE</h1>
+  <nav>
+    <a href="index.html">Início</a>
+    <a href="foryou.html">For You</a>
+    <a href="tips.html">Tips</a>
+    <button onclick="openLogin()">Admin</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <h2>Tips - Produtos recomendados</h2>
+  <p>Dicas de especialistas de beleza</p>
+</section>
+
+<section>
+  <div id="products" class="grid"></div>
+</section>
+
+<!-- Modal Produto, Login e Admin igual index.html -->
+<div id="productModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <div class="favorite" id="modalFav" onclick="toggleFavModal()"></div>
+    <img id="modalImage">
+    <h3 id="modalName"></h3>
+    <p id="modalCategory"></p>
+    <div class="rating" id="modalRating"></div>
+    <div class="price" id="modalPrice"></div>
+    <p id="modalDescription"></p>
+    <div class="review-section">
+      <label>Avalie:</label>
+      <select id="userRating">
+        <option value="1">⭐</option>
+        <option value="2">⭐⭐</option>
+        <option value="3">⭐⭐⭐</option>
+        <option value="4">⭐⭐⭐⭐</option>
+        <option value="5">⭐⭐⭐⭐⭐</option>
+      </select>
+      <textarea id="userComment" placeholder="Deixe seu comentário"></textarea>
+      <button onclick="submitReview()">Enviar Avaliação</button>
+      <button onclick="toggleReviews()">Ver Reviews</button>
+      <div id="reviewsList" class="reviews-list" style="display:none;"></div>
+    </div>
+    <div style="margin-top:10px;">
+      <a class="buy" id="modalLink" href="_blank" target="_blank" onclick="trackClick(event)">Ver no site parceiro</a>
+      <a class="buy" style="background:#555;" onclick="closeModal();">Fechar</a>
+    </div>
+  </div>
+</div>
+
+<div id="loginBox" class="login">
+  <h2>Login Admin</h2>
+  <input id="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="login()">Entrar</button>
+</div>
+<section id="adminPanel">
+  <h2>Admin</h2>
+  <div>
+    <h3>Criar Produto</h3>
+    <input id="name" placeholder="Nome produto">
+    <input id="price" placeholder="Preço">
+    <input id="image" placeholder="URL imagem">
+    <input id="link" placeholder="Link afiliado">
+    <select id="cat">
+      <option value="skincare">Skincare</option>
+      <option value="maquiagem">Maquiagem</option>
+      <option value="cabelo">Cabelo</option>
+    </select>
+    <input id="description" placeholder="Descrição curta">
+    <input id="badge" placeholder="Badge (Novo / Promoção / Mais Vendido)">
+    <button onclick="addProduct()">Adicionar Produto</button>
+  </div>
+  <div>
+    <h3>Estatísticas</h3>
+    <p>Usuários online: <span id="onlineUsers">0</span></p>
+    <p>Cliques em parceiros: <span id="clicksPartner">0</span></p>
+    <p>Compras finalizadas: <span id="completedSales">0</span></p>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 AMISTORE</p>
+</footer>
+
+<script src="app.js"></script>
+<script>
+filteredProducts = products.filter(p=>p.category==="tips");
+render(filteredProducts);
+</script>
+
+</body>
+</html>

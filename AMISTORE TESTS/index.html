@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMISTORE - Beleza e Cosméticos</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ===== Reset e básicos ===== */
+body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#f6f6f6;overflow-x:hidden;position:relative;transition:background-color 0.3s,color 0.3s;}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 40px;background:white;box-shadow:0 2px 10px rgba(0,0,0,0.1);position:sticky;top:0;z-index:1000;transition:background-color 0.3s;}
+header h1{margin:0;color:#ff3c78;}
+nav a{margin-right:20px;text-decoration:none;color:#333;font-weight:bold;transition:color 0.3s;}
+nav button{background:#ff3c78;color:white;border:none;padding:8px 15px;border-radius:8px;cursor:pointer;}
+.theme-toggle{background:none;border:none;font-size:24px;cursor:pointer;margin-left:15px;transition:transform 0.3s;}
+.theme-toggle:hover{transform:scale(1.1);}
+.hero{padding:0;position:relative;width:100%;height:500px;overflow:hidden;}
+.video-container{position:relative;width:100%;height:100%;}
+.hero-video{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:100%;min-height:100%;width:auto;height:auto;object-fit:cover;z-index:1;}
+.hero-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(45deg,rgba(0,0,0,0.6)0%,rgba(255,60,120,0.3)100%);z-index:2;}
+.hero-content{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:white;z-index:3;width:90%;max-width:800px;text-shadow:2px 2px 8px rgba(0,0,0,0.5);animation:fadeInUp 1s ease-out;}
+.hero-content h2{font-size:3rem;margin-bottom:1rem;font-weight:bold;letter-spacing:1px;}
+.hero-content p{font-size:1.5rem;opacity:0.95;font-weight:300;}
+@keyframes fadeInUp{from{opacity:0;transform:translate(-50%,30%);}to{opacity:1;transform:translate(-50%,-50%);}}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;padding:30px;}
+.controls input,.controls select{padding:10px;border-radius:10px;border:1px solid #ccc;transition:background-color 0.3s,border-color 0.3s,color 0.3s;}
+.controls button{padding:10px 20px;border-radius:10px;border:none;cursor:pointer;background:#ff3c78;color:#fff;font-weight:bold;transition:background 0.3s;}
+.controls button:hover{background:#ff577f;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:30px;padding:40px;position:relative;z-index:1;}
+.card{background:white;border-radius:15px;padding:20px;box-shadow:0 5px 15px rgba(0,0,0,0.1);position:relative;transition:transform 0.3s,background-color 0.3s,box-shadow 0.3s;}
+.card:hover{transform:translateY(-5px);}
+.card img{width:100%;border-radius:10px;display:block;object-fit:cover;height:200px;}
+.price{font-weight:bold;margin-top:5px;color:#ff3c78;}
+.rating{color:orange;margin:5px 0;}
+.buy{display:inline-block;background:#ff3c78;color:white;text-align:center;padding:10px;border-radius:10px;text-decoration:none;margin-top:10px;border:none;cursor:pointer;flex:1;}
+.favorite{position:absolute;top:10px;right:10px;font-size:20px;cursor:pointer;z-index:2;}
+.badge{position:absolute;top:10px;left:10px;background:#ff3c78;color:white;padding:5px 10px;border-radius:8px;font-size:12px;}
+.login{display:none;position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);background:white;padding:30px;border-radius:10px;box-shadow:0 10px 20px rgba(0,0,0,0.2);z-index:1001;transition:background-color 0.3s;}
+.login input{display:block;margin:10px 0;padding:10px;width:200px;}
+#adminPanel{display:none;background:white;margin:40px;padding:30px;border-radius:10px;position:relative;z-index:1;transition:background-color 0.3s;}
+#adminPanel input,#adminPanel select{display:block;margin:10px 0;padding:10px;width:250px;}
+footer{text-align:center;padding:20px;background:white;position:relative;z-index:1;transition:background-color 0.3s;}
+canvas#starsCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.modal{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:20px;border-radius:10px;box-shadow:0 10px 20px rgba(0,0,0,0.3);z-index:1001;max-width:400px;width:90%;transition:background-color 0.3s;}
+.modal img{width:100%;border-radius:10px;max-height:200px;object-fit:cover;}
+.modal button{margin-top:10px;margin-right:5px;}
+.modal textarea{width:100%;margin-top:10px;padding:10px;border-radius:8px;border:1px solid #ccc;}
+.modal select{margin-top:10px;padding:8px;border-radius:8px;}
+#reviewsList{margin-top:10px;background:#f0f0f0;padding:10px;border-radius:8px;max-height:150px;overflow-y:auto;display:none;}
+
+/* ===== Tema Dark ===== */
+body.dark-theme {
+  background: #0a0a0f;
+  color: #fff;
+}
+
+body.dark-theme header {
+  background: #1a1a2e;
+  box-shadow: 0 2px 10px rgba(255,60,120,0.2);
+}
+
+body.dark-theme header h1 {
+  color: #ff3c78;
+}
+
+body.dark-theme nav a {
+  color: #fff;
+}
+
+body.dark-theme .hero-overlay {
+  background: linear-gradient(45deg, rgba(10,10,15,0.7) 0%, rgba(255,60,120,0.4) 100%);
+}
+
+body.dark-theme .controls input,
+body.dark-theme .controls select {
+  background: #2a2a3a;
+  border-color: #ff3c78;
+  color: #fff;
+}
+
+body.dark-theme .card {
+  background: #1a1a2e;
+  box-shadow: 0 5px 15px rgba(255,60,120,0.2);
+}
+
+body.dark-theme .card .price {
+  color: #ff9aa2;
+}
+
+body.dark-theme .modal,
+body.dark-theme .login,
+body.dark-theme #adminPanel,
+body.dark-theme footer {
+  background: #1a1a2e;
+  color: #fff;
+}
+
+body.dark-theme .modal textarea,
+body.dark-theme .modal select,
+body.dark-theme .login input,
+body.dark-theme #adminPanel input,
+body.dark-theme #adminPanel select {
+  background: #2a2a3a;
+  border-color: #ff3c78;
+  color: #fff;
+}
+
+body.dark-theme #reviewsList {
+  background: #2a2a3a;
+}
+
+/* ===== Responsividade ===== */
+@media (max-width: 768px) {
+  header {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .hero {
+    height: 400px;
+  }
+  
+  .hero-content h2 {
+    font-size: 2rem;
+  }
+  
+  .hero-content p {
+    font-size: 1.2rem;
+  }
+  
+  .controls {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .controls input, .controls select, .controls button {
+    width: 90%;
+  }
+  
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    height: 300px;
+  }
+  
+  .hero-content h2 {
+    font-size: 1.5rem;
+  }
+  
+  .hero-content p {
+    font-size: 1rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Estrelas animadas -->
+<canvas id="starsCanvas"></canvas>
+
+<header>
+<h1>AMISTORE</h1>
+<nav>
+<a href="#" onclick="showAllProducts()">Início</a>
+<a href="#" onclick="alert('Página For You - Em breve!')">For You</a>
+<a href="#" onclick="alert('Página Tips - Em breve!')">Tips</a>
+<button onclick="openLogin()">Admin</button>
+<button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">🌙</button>
+</nav>
+</header>
+
+<!-- Seção Hero com vídeo de fundo -->
+<section class="hero">
+  <div class="video-container">
+    <!-- Vídeo MP4 ("videos/4933294_Person_People_3840x2160.mp4") -->
+    <video autoplay muted loop playsinline class="hero-video">
+      <source src="videos/4933294_Person_People_3840x2160.mp4" type="video/mp4">" type="video/mp4">
+      Seu navegador não suporta vídeos.
+    </video>
+    
+    <!-- Overlay escuro para melhor legibilidade do texto -->
+    <div class="hero-overlay"></div>
+    
+    <!-- Conteúdo do hero (texto) -->
+    <div class="hero-content">
+      <h2>Descubra os melhores produtos de beleza</h2>
+      <p>Selecionados com base em avaliações reais</p>
+    </div>
+  </div>
+</section>
+
+<section class="controls">
+<input id="search" placeholder="Pesquisar produto">
+<select id="category">
+<option value="all">Todas categorias</option>
+<option value="skincare">Skincare</option>
+<option value="maquiagem">Maquiagem</option>
+<option value="cabelo">Cabelo</option>
+<option value="tips">Tips</option>
+</select>
+<select id="priceFilter">
+<option value="all">Todos os preços</option>
+<option value="low5">Até 5€</option>
+<option value="low10">Até 10€</option>
+<option value="low15">Até 15€</option>
+<option value="low20">Até 20€</option>
+<option value="mid">20€ - 40€</option>
+<option value="high">40€+</option>
+</select>
+<button onclick="showFavorites()">❤️ Favoritos</button>
+<button onclick="showAllProducts()">Todos os produtos</button>
+</section>
+
+<section>
+<div id="products" class="grid"></div>
+</section>
+
+<!-- Modal Produto -->
+<div id="productModal" class="modal">
+<img id="modalImage" src="">
+<h3 id="modalName"></h3>
+<p id="modalCategory"></p>
+<p id="modalPrice"></p>
+<p id="modalDescription"></p>
+<a id="modalLink" href="" target="_blank" class="buy" onclick="trackClick(event)">Ver no site parceiro</a>
+<button class="buy" id="modalFav" onclick="toggleFavModal()">❤️</button>
+<button class="buy" onclick="toggleReviews()">Ver reviews</button>
+<div id="reviewsList"></div>
+<label>Estrelas:</label>
+<select id="userRating">
+<option value="1">1 ⭐</option>
+<option value="2">2 ⭐⭐</option>
+<option value="3">3 ⭐⭐⭐</option>
+<option value="4">4 ⭐⭐⭐⭐</option>
+<option value="5" selected>5 ⭐⭐⭐⭐⭐</option>
+</select>
+<textarea id="userComment" placeholder="Escreve o teu comentário..." rows="3"></textarea>
+<button class="buy" onclick="submitReview()">Enviar review</button>
+<button class="buy" onclick="closeModal()">Fechar</button>
+</div>
+
+<!-- Login Admin -->
+<div id="loginBox" class="login">
+<h2>Login Admin</h2>
+<input id="email" placeholder="Email" type="email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Entrar</button>
+<button onclick="closeLogin()">Cancelar</button>
+</div>
+
+<!-- Admin Panel -->
+<section id="adminPanel">
+<h2>Adicionar Produto</h2>
+<input id="name" placeholder="Nome produto">
+<input id="price" placeholder="Preço (ex: 29.90)" type="number" step="0.01">
+<input id="image" placeholder="URL imagem">
+<input id="link" placeholder="Link afiliado">
+<input id="description" placeholder="Descrição">
+<input id="badge" placeholder="Badge (ex: Promoção)">
+<select id="cat">
+<option value="skincare">Skincare</option>
+<option value="maquiagem">Maquiagem</option>
+<option value="cabelo">Cabelo</option>
+<option value="tips">Tips</option>
+</select>
+<button onclick="addProduct()">Adicionar Produto</button>
+
+<h3>Estatísticas</h3>
+<p>Usuários online: <span id="onlineUsers">0</span></p>
+<p>Cliques em parceiros: <span id="clicksPartner">0</span></p>
+<p>Compras finalizadas: <span id="completedSales">0</span></p>
+</section>
+
+<footer>
+<p>© 2026 AMISTORE - Todos os direitos reservados</p>
+</footer>
+
+<script src="app.js"></script>
+<script>
+// ===== Estrelas animadas =====
+const canvas = document.getElementById("starsCanvas");
+const ctx = canvas.getContext("2d");
+let stars = [];
+
+function initStars() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  
+  stars = [];
+  const numStars = 100;
+  
+  for(let i = 0; i < numStars; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      radius: Math.random() * 2 + 1,
+      speed: Math.random() * 0.2 + 0.1,
+      angle: Math.random() * Math.PI * 2,
+      twinkle: Math.random() * 0.5 + 0.5
+    });
+  }
+}
+
+function animateStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  // Verificar tema atual para cor das estrelas
+  const isDark = document.body.classList.contains('dark-theme');
+  const starColor = isDark ? '255, 255, 255' : '255, 60, 120';
+  
+  stars.forEach(star => {
+    // Movimento suave em círculos
+    star.angle += 0.01;
+    star.x += Math.cos(star.angle) * 0.2;
+    star.y += Math.sin(star.angle) * 0.1;
+    
+    // Efeito de brilho (twinkle)
+    const brightness = 0.5 + Math.sin(Date.now() * 0.002 * star.twinkle) * 0.3;
+    
+    // Reset se sair da tela
+    if(star.x < 0) star.x = canvas.width;
+    if(star.x > canvas.width) star.x = 0;
+    if(star.y < 0) star.y = canvas.height;
+    if(star.y > canvas.height) star.y = 0;
+    
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${starColor}, ${brightness})`;
+    ctx.fill();
+  });
+  
+  requestAnimationFrame(animateStars);
+}
+
+initStars();
+animateStars();
+
+window.addEventListener("resize", () => {
+  initStars();
+});
+
+// ===== Função do tema =====
+function toggleTheme() {
+  const body = document.body;
+  const themeToggle = document.getElementById('themeToggle');
+  
+  body.classList.toggle('dark-theme');
+  
+  if(body.classList.contains('dark-theme')) {
+    themeToggle.textContent = '☀️';
+    localStorage.setItem('theme', 'dark');
+  } else {
+    themeToggle.textContent = '🌙';
+    localStorage.setItem('theme', 'light');
+  }
+}
+
+// Carregar tema salvo
+const savedTheme = localStorage.getItem('theme');
+if(savedTheme === 'dark') {
+  document.body.classList.add('dark-theme');
+  document.getElementById('themeToggle').textContent = '☀️';
+}
+</script>
+
+</body>
+</html>
